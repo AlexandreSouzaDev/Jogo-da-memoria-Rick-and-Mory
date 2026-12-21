@@ -1,0 +1,8 @@
+{
+  "name": "jogo-da-memoria-rick-and-morty",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test testes/*.test.js"
+  }
+}

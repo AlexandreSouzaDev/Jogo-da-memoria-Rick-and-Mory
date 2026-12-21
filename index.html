@@ -1,34 +1,124 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <link rel="stylesheet" href="/css/login.css">
-  <link rel="stylesheet" href="/css/reset.css">
-
-
-  <script defer src="/js/login.js"></script>
-  <link rel="shortcut icon" href="/img/brain.png">
-  <title>Memory Game | Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jogo da memória</title>
+  <meta name="description" content="Jogo da memória com três dificuldades, modo contra o relógio e partida para dois jogadores.">
+  <meta name="theme-color" content="#43271b">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="css/estilo.css">
+  <script defer src="js/logica.js"></script>
+  <script defer src="js/dados.js"></script>
+  <script defer src="js/efeitos.js"></script>
+  <script defer src="js/app.js"></script>
 </head>
+<body data-tela="inicio">
+  <div class="ceu" aria-hidden="true"></div>
 
-<body>
-
-  <form class="login-form">
-
-    <div class="login__header">
-      <img src="/img/logo.png" alt="logo">
-      <img src="/img/brain.png" alt="brain icon">
-      <h1>Memory Game</h1>
+  <main id="inicio" class="inicio">
+    <div class="abertura">
+      <img class="logo" src="img/logo.webp" alt="Rick and Morty" width="1000" height="307">
+      <h1>Jogo da memória</h1>
     </div>
 
-    <input type="text" placeholder="Name" class="login__input">
-    <button type="submit" class="login__button">Play</button>
+    <form id="config" class="config">
+      <div class="nomes">
+        <div class="campo">
+          <label for="nome1">Seu nome</label>
+          <input id="nome1" name="nome1" type="text" maxlength="14" autocomplete="nickname" required>
+        </div>
+        <div class="campo" id="campo-nome2" hidden>
+          <label for="nome2">Segundo jogador</label>
+          <input id="nome2" name="nome2" type="text" maxlength="14" autocomplete="off">
+        </div>
+      </div>
 
-  </form>
+      <fieldset>
+        <legend>Dificuldade</legend>
+        <div class="opcoes">
+          <label><input type="radio" name="dificuldade" value="facil"><span><b>Fácil</b> 6 pares</span></label>
+          <label><input type="radio" name="dificuldade" value="normal" checked><span><b>Normal</b> 10 pares</span></label>
+          <label><input type="radio" name="dificuldade" value="dificil"><span><b>Difícil</b> 8 trios</span></label>
+        </div>
+      </fieldset>
 
+      <fieldset>
+        <legend>Modo</legend>
+        <div class="opcoes">
+          <label><input type="radio" name="modo" value="solo" checked><span><b>Solo</b> sem pressa</span></label>
+          <label><input type="radio" name="modo" value="relogio"><span><b>Relógio</b> <i id="limite">1:40 no total</i></span></label>
+          <label><input type="radio" name="modo" value="dupla"><span><b>Dupla</b> um por vez</span></label>
+        </div>
+      </fieldset>
+
+      <div class="enviar">
+        <button type="submit" class="botao principal">Jogar</button>
+        <button type="button" class="botao" data-som aria-pressed="true">Som ligado</button>
+      </div>
+    </form>
+
+    <section class="recordes" aria-labelledby="titulo-recordes">
+      <h2 id="titulo-recordes">Recordes</h2>
+      <ol id="lista-recordes"></ol>
+      <p id="sem-recordes"></p>
+    </section>
+  </main>
+
+  <main id="partida" class="partida" hidden>
+    <h1 class="so-leitor" tabindex="-1" id="titulo-partida">Partida</h1>
+
+    <section class="placar" aria-label="Placar">
+      <p class="tempo"><span class="so-leitor">Tempo: </span><span id="tempo">0:00</span></p>
+      <div class="barra" id="barra" hidden><span></span></div>
+      <dl class="numeros" id="numeros-solo">
+        <div><dt>Pontos</dt><dd id="pontos">0</dd></div>
+        <div><dt>Jogadas</dt><dd id="jogadas">0</dd></div>
+        <div><dt id="rotulo-achados">Pares</dt><dd id="achados">0/10</dd></div>
+        <div><dt>Sequência</dt><dd id="sequencia">0</dd></div>
+      </dl>
+      <ul class="jogadores" id="numeros-dupla" hidden>
+        <li><span></span><strong>0</strong></li>
+        <li><span></span><strong>0</strong></li>
+      </ul>
+    </section>
+
+    <div class="mesa" id="mesa">
+      <div class="tabuleiro" id="tabuleiro" role="group" aria-label="Cartas. Use as setas para andar e Enter para virar."></div>
+    </div>
+
+    <div class="acoes">
+      <button type="button" class="botao" id="pausar">Pausar</button>
+      <button type="button" class="botao" id="espiar">Espiar</button>
+      <button type="button" class="botao" id="reiniciar">Reiniciar</button>
+      <button type="button" class="botao" id="sair">Sair</button>
+    </div>
+  </main>
+
+  <dialog id="pausa" class="janela" aria-labelledby="titulo-pausa">
+    <h2 id="titulo-pausa">Jogo pausado</h2>
+    <p>O tempo parou e as cartas estão cobertas.</p>
+    <div class="janela-acoes">
+      <button type="button" class="botao principal" id="continuar">Continuar</button>
+      <button type="button" class="botao" data-som aria-pressed="true">Som ligado</button>
+    </div>
+  </dialog>
+
+  <dialog id="fim" class="janela fim" aria-labelledby="titulo-fim">
+    <img src="img/cerebro.webp" alt="" width="700" height="800">
+    <div>
+      <h2 id="titulo-fim"></h2>
+      <p id="texto-fim"></p>
+      <dl id="resumo-fim"></dl>
+      <div class="janela-acoes">
+        <button type="button" class="botao principal" id="de-novo">Jogar de novo</button>
+        <button type="button" class="botao" id="copiar">Copiar resultado</button>
+        <button type="button" class="botao" id="voltar">Voltar ao início</button>
+      </div>
+    </div>
+  </dialog>
+
+  <canvas id="confete" aria-hidden="true"></canvas>
+  <p id="aviso" class="so-leitor" role="status"></p>
 </body>
-
 </html>
